@@ -1,13 +1,34 @@
-# В проекте настроен GitHub Actions для автоматической сборки и тестирования при каждом push:
+# CI/CD с GitHub Actions
 
-- Проверка сборки проекта
-- Запуск тестов
-- Отчёт об ошибках
+В проекте происходят тестирования библиотеки при каждом пуше.
 
-Файл Workflow находится по пути: ```.github/workflows/build.yml```
+## Что делает GitHub Actions:
+- Собирает решение (`dotnet build`)
+- Запускает юнит-тесты (`dotnet test`)
+- Проверяет наличие ошибок в коде
 
-Пример команды в build.yml:
+## Где настроено:
+Файл конфигурации находится в `.github/workflows/build.yml`.
+
+Пример содержимого:
 ```
-- name: Build solution
-  run: dotnet build ColorSolution.sln --no-restore --configuration Release
+    steps:
+    - uses: actions/checkout@v3
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v3
+      with:
+        dotnet-version: 8.0.x
+
+    - name: Restore dependencies
+      run: dotnet restore
+
+    - name: Build solution
+      run: dotnet build --no-restore --configuration Release
+
+    - name: Run tests
+      run: dotnet test --no-build --configuration Release
 ```
+## Как работает:
+- При любом пуше GitHub сам запускает проверку.
+- В разделе **Actions** в репозитории можно увидеть статус сборки.
+- Ошибки (если есть) сразу отображаются.
